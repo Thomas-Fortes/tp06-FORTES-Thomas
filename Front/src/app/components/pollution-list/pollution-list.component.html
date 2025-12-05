@@ -1,0 +1,55 @@
+<div class="pollution-list-container">
+  <h2>{{ showFavoritesOnly ? 'Mes Favoris' : 'Liste des Pollutions' }}</h2>
+
+  <div *ngIf="loading" class="loading">
+    Chargement en cours...
+  </div>
+
+  <div *ngIf="error" class="error">
+    {{ error }}
+  </div>
+
+  <div *ngIf="!loading && pollutions.length === 0" class="no-data">
+    {{ showFavoritesOnly ? 'Aucun favori pour le moment.' : 'Aucune pollution signalée pour le moment.' }}
+  </div>
+
+  <div class="pollutions-grid" *ngIf="!loading && pollutions.length > 0">
+    <div class="pollution-card" *ngFor="let pollution of pollutions">
+      <div class="card-header">
+        <h3>{{ pollution.titre }}</h3>
+        <span class="status-badge" [ngClass]="getStatusClass(pollution.statut)">
+          {{ pollution.statut }}
+        </span>
+      </div>
+
+      <div class="card-body">
+        <p><strong>Type:</strong> {{ pollution.type }}</p>
+        <p><strong>Localisation:</strong> {{ pollution.localisation }}</p>
+        <p class="description">{{ pollution.description }}</p>
+
+        <div *ngIf="pollution.user" class="user-info">
+          <p><strong>Signalé par:</strong> {{ pollution.user.prenom }} {{ pollution.user.nom }}</p>
+        </div>
+
+        <div class="coordinates" *ngIf="pollution.latitude && pollution.longitude">
+          <small>Coordonnées: {{ pollution.latitude }}, {{ pollution.longitude }}</small>
+        </div>
+      </div>
+
+      <div class="card-footer">
+        <button
+          class="btn btn-favorite"
+          [class.is-favorite]="isFavorite(pollution.id)"
+          (click)="toggleFavorite(pollution)">
+          {{ isFavorite(pollution.id) ? '★ Retirer des favoris' : '☆ Ajouter aux favoris' }}
+        </button>
+        <button class="btn btn-edit" (click)="editPollution(pollution.id)">
+          Modifier
+        </button>
+        <button class="btn btn-delete" (click)="deletePollution(pollution.id)">
+          Supprimer
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
